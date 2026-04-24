@@ -152,4 +152,37 @@ class DatabaseManager {
             return results
         }.value
     }
+
+    // MARK: - Fetch All Countries
+    func fetchAllCountries() async -> [Country] {
+        guard let db = db else {
+            print("❌ Database not connected")
+            return []
+        }
+
+        let ctryTable = countryTable
+        let countryIdPk = country_id_pk
+        let countryCode = country_code
+        let countryName = country_name
+
+        return await Task.detached(priority: .userInitiated) {
+            var countries: [Country] = []
+
+            do {
+                let query = ctryTable.order(countryName.asc)
+                for row in try db.prepare(query) {
+                    countries.append(Country(
+                        id: row[countryIdPk],
+                        code: row[countryCode],
+                        name: row[countryName]
+                    ))
+                }
+                print("✅ Fetched \(countries.count) countries")
+            } catch {
+                print("❌ Failed to fetch countries: \(error)")
+            }
+
+            return countries
+        }.value
+    }
 }

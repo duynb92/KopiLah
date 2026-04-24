@@ -6,6 +6,18 @@
 //
 import SwiftUI
 
+// MARK: - Flag Emoji Helper
+func flagEmoji(for countryCode: String) -> String {
+    let base: UInt32 = 127397
+    var flag = ""
+    for scalar in countryCode.uppercased().unicodeScalars {
+        if let scalarValue = UnicodeScalar(base + scalar.value) {
+            flag.append(String(scalarValue))
+        }
+    }
+    return flag
+}
+
 // MARK: - Coffee List View
 struct CoffeeListView: View {
     @StateObject private var viewModel = CoffeeListViewModel()
@@ -93,12 +105,13 @@ struct CoffeeRow: View {
 struct CoffeeTranslationView: View {
     let coffee: Coffee
     @StateObject private var viewModel: CoffeeTranslationViewModel
-    
+    @Environment(CountryPreferences.self) private var countryPreferences
+
     init(coffee: Coffee) {
         self.coffee = coffee
         _viewModel = StateObject(wrappedValue: CoffeeTranslationViewModel(coffee: coffee))
     }
-    
+
     var body: some View {
         Group {
             if viewModel.isLoading {
@@ -110,7 +123,7 @@ struct CoffeeTranslationView: View {
                     description: Text(viewModel.errorMessage ?? "This coffee doesn't have international equivalents yet")
                 )
             } else {
-                List(viewModel.equivalents, id: \.equivalent.id) { item in
+                List(viewModel.sortedEquivalents(preferredIds: countryPreferences.preferredCountryIds), id: \.equivalent.id) { item in
                     TranslationRow(equivalent: item.equivalent, country: item.country)
                 }
             }
@@ -176,17 +189,6 @@ struct TranslationRow: View {
             Spacer()
         }
         .padding(.vertical, 8)
-    }
-    
-    private func flagEmoji(for countryCode: String) -> String {
-        let base: UInt32 = 127397
-        var flag = ""
-        for scalar in countryCode.uppercased().unicodeScalars {
-            if let scalarValue = UnicodeScalar(base + scalar.value) {
-                flag.append(String(scalarValue))
-            }
-        }
-        return flag
     }
     
     private func confidenceEmoji(for confidence: String) -> String {

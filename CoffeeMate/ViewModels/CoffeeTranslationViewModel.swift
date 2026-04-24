@@ -21,6 +21,12 @@ class CoffeeTranslationViewModel: ObservableObject {
         self.coffee = coffee
     }
     
+    func sortedEquivalents(preferredIds: Set<Int>) -> [(equivalent: CoffeeEquivalent, country: Country)] {
+        let preferred = equivalents.filter { preferredIds.contains($0.country.id) }
+        let other = equivalents.filter { !preferredIds.contains($0.country.id) }
+        return preferred + other
+    }
+
     func loadEquivalents() {
         isLoading = true
         errorMessage = nil

@@ -23,6 +23,7 @@ struct MainTabView: View {
                 }
         }
         .environment(countryPreferences)
+        .environment(SpeechService.shared)
     }
 }
 

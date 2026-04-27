@@ -9,15 +9,21 @@ import Foundation
 
 @Observable
 class CountryPreferences {
-    private static let userDefaultsKey = "preferredCountryIds"
+    private static let preferredIdsKey = "preferredCountryIds"
+    private static let showOnlyFavoritesKey = "showOnlyFavoriteCountries"
 
     var preferredCountryIds: Set<Int> {
-        didSet { save() }
+        didSet { savePreferredIds() }
+    }
+
+    var showOnlyFavorites: Bool {
+        didSet { saveShowOnlyFavorites() }
     }
 
     init() {
-        let saved = UserDefaults.standard.array(forKey: Self.userDefaultsKey) as? [Int] ?? []
+        let saved = UserDefaults.standard.array(forKey: Self.preferredIdsKey) as? [Int] ?? []
         self.preferredCountryIds = Set(saved)
+        self.showOnlyFavorites = UserDefaults.standard.bool(forKey: Self.showOnlyFavoritesKey)
     }
 
     func isPreferred(_ countryId: Int) -> Bool {
@@ -32,7 +38,11 @@ class CountryPreferences {
         }
     }
 
-    private func save() {
-        UserDefaults.standard.set(Array(preferredCountryIds), forKey: Self.userDefaultsKey)
+    private func savePreferredIds() {
+        UserDefaults.standard.set(Array(preferredCountryIds), forKey: Self.preferredIdsKey)
+    }
+
+    private func saveShowOnlyFavorites() {
+        UserDefaults.standard.set(showOnlyFavorites, forKey: Self.showOnlyFavoritesKey)
     }
 }
